@@ -50,3 +50,19 @@ it's kept true when the code changes).
   write those files to the scratchpad instead.
 - Before adding a doc, check whether an existing one should be updated
   instead. Before finishing a change, update or delete any doc it made wrong.
+
+## This machine (ultra)
+
+Port 443 on ultra's tailnet IP belongs to Caddy, which serves cli.present.day
+(Ovis, how the user's other machines reach their agents). To share a dev
+server over the tailnet, always pass a non-443 port, such as
+`tailscale serve --bg --https=10000 http://127.0.0.1:3000`. A bare
+`tailscale serve <port>` takes 443 and cuts every other machine off; a hook
+blocks it and the Ovis keepalive removes it.
+
+Never run a test runner with `--root /` (or any root above the project) to pick
+up a test file outside the repo, such as a scratchpad test. Vitest then walks
+the whole filesystem during discovery and node aborts on V8 heap OOM; this
+crashed vitest on 2026-12-01 and 2026-12-02. Put the throwaway test in a
+gitignored spot inside the project, or set `--root` to the scratchpad folder
+itself.
