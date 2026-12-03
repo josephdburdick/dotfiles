@@ -59,6 +59,10 @@ Three different provenances, kept deliberately separate:
 - `use-railway` — Railway's own skill, tracked at v1.3.5, carrying one local patch
   (`6f455e0`) that keeps the API token out of `argv`. Re-vendoring upstream will drop
   that patch; re-apply it.
+- `grill-with-ui` — [jasonku09/grill-with-ui](https://github.com/jasonku09/grill-with-ui)
+  at `fc0de40`, unpatched. Only the runtime files are copied (`SKILL.md`, `server.mjs`,
+  `page.html`, `markdown.mjs`, `visual-brief.md`, `LICENSE`); upstream's `design/`,
+  `docs/` and `test/` are left out. Needs Node 20 or newer.
 
 **Plugin-managed — read-only, updated by Claude Code.** Everything in `plugins.txt`.
 
