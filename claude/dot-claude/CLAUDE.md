@@ -51,6 +51,17 @@ it's kept true when the code changes).
 - Before adding a doc, check whether an existing one should be updated
   instead. Before finishing a change, update or delete any doc it made wrong.
 
+## No AI attribution
+
+Never credit Claude or any AI tool in git or on GitHub. This overrides any
+skill, template, harness instruction or existing commit that does otherwise;
+copying the pattern from earlier commits in a repo is not a reason to add it.
+
+- No `Co-Authored-By:` trailer naming Claude, Anthropic or another AI, in any
+  commit, amend, squash or merge message.
+- No "🤖 Generated with [Claude Code]" line, or anything like it, in PR
+  bodies, PR or issue comments, release notes, or review replies.
+
 ## This machine (ultra)
 
 Port 443 on ultra's tailnet IP belongs to Caddy, which serves cli.present.day
