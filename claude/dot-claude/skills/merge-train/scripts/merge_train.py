@@ -26,6 +26,13 @@ VERIFY_SCRIPTS = ["lint", "typecheck", "type-check", "test", "build"]
 BUMP_RE = re.compile(
     r"(?:Bumps|Updates)\s+\[?`?(@?[\w./-]+)`?\]?(?:\([^)]*\))?\s+from\s+(\w[\w+-]*(?:\.[\w+-]+)*)\s+to\s+(\w[\w+-]*(?:\.[\w+-]+)*)"
 )
+# A grouped PR's table: | [name](url) | `from` | `to` |. GitHub truncates long
+# bodies, so the per-package "Updates" lines can stop partway; the table cannot.
+TABLE_RE = re.compile(r"^\|\s*\[(@?[^\]\s]+)\]\([^)]*\)\s*\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|", re.M)
+GROUP_COUNT_RE = re.compile(r"group with (\d+) updates?")
+# A reused resolution leaves no unmerged paths, so a conflicted merge would
+# look like "conflict in []", and it can replay a stale lockfile.
+GIT_NO_RERERE = ["git", "-c", "rerere.enabled=false"]
 
 
 # ---------------------------------------------------------------- helpers
@@ -111,31 +118,60 @@ def gh_json(args: list[str]):
 
 def parse_bumps(pr: dict) -> list[tuple[str, str, str]]:
     """(name, from, to) from a dependabot-style body; deduped by name."""
+    body = pr.get("body") or ""
     seen, bumps = set(), []
-    for name, frm, to in BUMP_RE.findall(pr.get("body") or ""):
+    for name, frm, to in TABLE_RE.findall(body) + BUMP_RE.findall(body):
         if name not in seen:
             seen.add(name)
             bumps.append((name, frm, to))
     return bumps
 
 
+def declared_count(pr: dict) -> int | None:
+    m = GROUP_COUNT_RE.search(pr.get("body") or "")
+    return int(m.group(1)) if m else None
+
+
 def bumps_from_lockdiff(pm: PM, base_ref: str, head_ref: str) -> list[tuple[str, str, str]]:
-    """Fallback for non-dependabot PRs: top-level entries whose version changed (bun/npm only)."""
+    """Direct dependencies whose top-level locked version the PR changed (bun/npm only).
+
+    Transitive packages are left out: re-applying them with `update` would add
+    them to package.json.
+    """
     if pm.name not in ("bun", "npm") or not pm.lockfile:
         return []
     mb = out(["git", "merge-base", base_ref, head_ref])
     before = out(["git", "show", f"{mb}:{pm.lockfile}"])
     after = out(["git", "show", f"{head_ref}:{pm.lockfile}"])
+    pkg = json.loads(out(["git", "show", f"{head_ref}:package.json"]))
+    direct = {n for k in ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
+              for n in pkg.get(k, {})}
 
     def top(text):
         if pm.name == "bun":
-            return dict(re.findall(r'^    "([^"/]+)": \["(?:@?[^"@]+)@([^"]+)"', text, re.M))
+            return dict(re.findall(r'^    "((?:@[^"/]+/)?[^"/]+)": \["(?:@?[^"@]+)@([^"]+)"', text, re.M))
         data = json.loads(text)
         return {k[len("node_modules/"):]: v["version"] for k, v in data.get("packages", {}).items()
                 if k.startswith("node_modules/") and k.count("node_modules/") == 1 and "version" in v}
 
     b, a = top(before), top(after)
-    return [(n, b.get(n, "?"), a[n]) for n in a if n in b and a[n] != b[n]]
+    return [(n, b[n], a[n]) for n in a if n in direct and n in b and a[n] != b[n]]
+
+
+def collect_bumps(pm: PM, p: dict, ref: str) -> tuple[list[tuple[str, str, str]], str]:
+    """Every bump the PR makes: its body, filled in from its lockfile diff.
+
+    Returns (bumps, problem); problem is non-empty when a grouped PR names more
+    updates than could be found, so the train would silently drop some.
+    """
+    bumps = parse_bumps(p)
+    named = {n for n, _, _ in bumps}
+    if pm.lockfile:
+        bumps += [b for b in bumps_from_lockdiff(pm, "HEAD", ref) if b[0] not in named]
+    want = declared_count(p)
+    if want is not None and len(bumps) < want:
+        return bumps, f"PR declares {want} updates but only {len(bumps)} could be found"
+    return bumps, ""
 
 
 # ---------------------------------------------------------------- main flow
@@ -209,11 +245,15 @@ def main():
         n = p["number"]
         ref = f"refs/merge-train/{n}"
         print(f"\n== #{n} {p['title']}")
-        bumps = parse_bumps(p) or (bumps_from_lockdiff(pm, "HEAD", ref) if pm.lockfile else [])
+        bumps, problem = collect_bumps(pm, p, ref)
+        if problem:
+            dropped.append((p, problem))
+            print(f"  DROPPED: {problem}")
+            continue
         before = out(["git", "rev-parse", "HEAD"])
         reapplied = False
 
-        r = run(["git", "merge", "--no-ff", "--no-edit", "-m", f"Merge #{n}: {p['title']}", ref], check=False)
+        r = run([*GIT_NO_RERERE, "merge", "--no-ff", "--no-edit", "-m", f"Merge #{n}: {p['title']}", ref], check=False)
         if r.returncode != 0:
             conflicted = out(["git", "diff", "--name-only", "--diff-filter=U"]).splitlines()
             if conflicted and all(c in LOCKFILES for c in conflicted) and bumps:

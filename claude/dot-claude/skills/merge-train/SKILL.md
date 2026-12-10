@@ -32,14 +32,18 @@ default scripts, it does not replace them. Dependabot's login for `--author` is 
 
 ## What the script does for you
 
-- Fetches each PR by `refs/pull/N/head` (works for forks), merges them with `--no-ff` in order.
+- Fetches each PR by `refs/pull/N/head` (works for forks), merges them with `--no-ff` in order,
+  with rerere off so a recorded resolution can't replay a stale lockfile.
 - Lockfile conflict: keeps the train's lockfile, re-applies the incoming PR's bumps with the
   package manager (`bun update name@version`, or npm/pnpm/yarn equivalents), restores any
   package.json range the update widened, runs a frozen install as an integrity check, and folds
   the result into that PR's merge commit.
-- Reads each PR's intended versions (dependabot body, else lockfile diff) and confirms every one
-  is a top-level entry in the final lockfile. Nested copies do not count. A bump that cannot be
-  reproduced drops that PR with a reason.
+- Reads each PR's intended versions from its dependabot body (the group table and the "Updates"
+  lines), fills in any direct dependency the body misses from the PR's lockfile diff, and confirms
+  every one is a top-level entry in the final lockfile. Nested copies do not count. A bump that
+  cannot be reproduced drops that PR with a reason, and so does a grouped PR whose "group with N
+  updates" count is more than the bumps found. GitHub truncates long bodies, so never trust the
+  "Updates" lines alone.
 - Any non-lockfile conflict drops the PR. It never guesses at source conflicts.
 - Runs the repo's `lint`, `typecheck`/`type-check`, `test`, `build` scripts once on the result.
 
