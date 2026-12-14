@@ -219,7 +219,24 @@
      switch the browser into desktop mode. Tablets (768px) keep the three columns:
      that width already fits. */
   @media (max-width: 760px) {
-    body { grid-template-columns: 1fr; grid-template-rows: none; height: auto; min-height: 100vh; }
+    body { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; height: auto; min-height: 100vh; overflow-x: hidden; }
+    body > * { min-width: 0; max-width: 100%; }
+    h1, h2, h3, p, li, .item .t, .opt, .why, .msg .text, .crumb, .imp, .staged-line, .pending-line, .sub, #intent.show.open, footer .staged-list { overflow-wrap: anywhere; }
+    .opt > *, .item > *, .title-row > *, .answer-row > * { min-width: 0; }
+    button, .item, .opt, #theme-toggle, #subagent-opt, .links a { min-height: 44px; }
+    .item { align-items: center; padding: 8px 16px; }
+    .links a { display: inline-flex; align-items: center; }
+    .chip { white-space: normal; }
+    .title-row { flex-wrap: wrap; gap: 8px 16px; }
+    .answer-row { flex-wrap: wrap; }
+    .answer-row textarea { flex: 1 1 100%; }
+    header .path, #terms-toggle, #levels-toggle { min-width: 0; }
+    header .path { overflow-wrap: anywhere; flex-basis: 100%; }
+    header .status { flex-wrap: wrap; }
+    aside .head, aside .msgs, aside .compose { padding-left: 16px; padding-right: 16px; }
+    #visual-strip { flex-wrap: wrap; padding: 8px 16px; gap: 6px 12px; }
+    .procon { table-layout: fixed; }
+    .procon td, .procon th { overflow-wrap: anywhere; }
     #banner, header, nav, main, #visual, aside, footer { grid-column: 1 / -1; grid-row: auto; }
 
     /* buttons carry white-space:nowrap; without wrapping they shove the
@@ -242,6 +259,8 @@
 
     /* "Send to Agent" must always be reachable */
     footer { position: sticky; bottom: 0; z-index: 4; flex-wrap: wrap; gap: 8px 12px; padding: 10px 16px; }
+    footer .staged-list { flex: 1 1 100%; }
+    footer button { flex: 1 1 auto; }
 
     /* the fixed 420px width overflows a 390px screen */
     #terms, #levels { left: 12px; right: 12px; width: auto; max-height: 50vh; }
