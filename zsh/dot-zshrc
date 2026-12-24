@@ -166,10 +166,6 @@ if [[ $OSTYPE == linux* ]] && command -v mise >/dev/null 2>&1; then
   eval "$(mise activate zsh)"
 fi
 
-if command -v fnm >/dev/null 2>&1; then
-  eval "$(fnm env)"
-fi
-
 # nvm.sh activates the default Node version on load, which costs about 400ms
 # per shell. When a default alias exists, load with --no-use and put that
 # version on PATH from a cache; nvm itself refills the cache whenever an alias

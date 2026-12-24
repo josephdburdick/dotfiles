@@ -90,7 +90,7 @@ The repository uses GNU Stow's `--dotfiles` flag, which means:
 
 ### Environment Management
 - **Path Management**: Centralized in `zsh/.dotrc/config.zsh` with support for:
-  - Node.js (nvm, fnm, pnpm, bun)
+  - Node.js (nvm, pnpm, bun)
   - Go (GOPATH, GOBIN)
   - Python (pyenv)
   - Rust (cargo)

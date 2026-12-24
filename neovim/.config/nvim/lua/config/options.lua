@@ -3,7 +3,7 @@
 -- Add any additional options here
 vim.opt.relativenumber = false
 
--- Use a login shell in :terminal so PATH and tool shims (Homebrew, fnm/nvm, pnpm) match
+-- Use a login shell in :terminal so PATH and tool shims (Homebrew, nvm, pnpm) match
 -- Terminal.app / iTerm. Default non-login subshell can leave an older or wrong `node` first.
 if vim.fn.has("macunix") == 1 and vim.fn.executable("/bin/zsh") == 1 then
   vim.o.shell = "/bin/zsh -l"
