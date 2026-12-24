@@ -170,14 +170,37 @@ if command -v fnm >/dev/null 2>&1; then
   eval "$(fnm env)"
 fi
 
-# nvm
+# nvm.sh activates the default Node version on load, which costs about 400ms
+# per shell. When a default alias exists, load with --no-use and put that
+# version on PATH from a cache; nvm itself refills the cache whenever an alias
+# or the set of installed versions is newer than it.
 if [ -s "${HOME}/.nvm/nvm.sh" ]; then
-  export NVM_DIR="${HOME}/.nvm"
-  \. "$NVM_DIR/nvm.sh" # This loads nvm
+  _nvm_dir="${HOME}/.nvm"
 elif [ -n "${XDG_CONFIG_HOME-}" ] && [ -s "${XDG_CONFIG_HOME}/nvm/nvm.sh" ]; then
-  export NVM_DIR="${XDG_CONFIG_HOME}/nvm"
-  \. "$NVM_DIR/nvm.sh" # This loads nvm
+  _nvm_dir="${XDG_CONFIG_HOME}/nvm"
 fi
+if [[ -n $_nvm_dir && ! -e $_nvm_dir/alias/default ]]; then
+  export NVM_DIR=$_nvm_dir
+  \. "$NVM_DIR/nvm.sh"
+elif [[ -n $_nvm_dir ]]; then
+  export NVM_DIR=$_nvm_dir
+  \. "$NVM_DIR/nvm.sh" --no-use
+  () {
+    local cache=${XDG_CACHE_HOME:-$HOME/.cache}/zsh/nvm-default-bin bin
+    local -a newest_alias=($NVM_DIR/alias/**/*(.Nom[1]))
+    if [[ -r $cache && $cache -nt $newest_alias[1] && $cache -nt $NVM_DIR/versions/node ]]; then
+      bin=$(<$cache)
+    fi
+    if [[ -x $bin/node ]]; then
+      local i=${path[(i)$NVM_DIR/*/bin]}
+      (( i <= $#path )) && path[i]=$bin || path=($bin $path)
+      export NVM_BIN=$bin NVM_INC=${bin:h}/include/node
+    elif nvm use --silent default >/dev/null && [[ -n $NVM_BIN ]]; then
+      mkdir -p ${cache:h} && print -r -- $NVM_BIN >| $cache
+    fi
+  }
+fi
+unset _nvm_dir
 
 # The following lines have been added by Docker Desktop to enable Docker CLI completions.
 fpath=(${HOME}/.docker/completions $fpath)
