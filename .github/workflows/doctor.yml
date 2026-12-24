@@ -1,0 +1,47 @@
+name: doctor
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  doctor:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install zsh and stow (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y zsh stow
+
+      - name: Install stow (macOS)
+        if: runner.os == 'macOS'
+        run: brew install stow
+
+      # A throwaway home keeps the runner's own dotfiles from clashing with stow.
+      - name: Link the shell packages into a fresh home
+        run: |
+          home="$RUNNER_TEMP/home"
+          mkdir -p "$home"
+          stow --dotfiles --dir "$GITHUB_WORKSPACE" --target "$home" shell zsh
+          echo "HOME=$home" >> "$GITHUB_ENV"
+
+      # The first start installs zinit and the CLIs and is expected to be noisy.
+      # Same environment as scripts/.dotscripts/doctor, so both see the same tools.
+      - name: First zsh start
+        run: |
+          env -i HOME="$HOME" USER="$(id -un)" TERM=xterm-256color \
+            PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
+            zsh -l -i -c exit </dev/null
+
+      - name: make doctor
+        run: make doctor
