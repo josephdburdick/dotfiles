@@ -41,6 +41,10 @@ bin/.local/bin/claude
 # analytics-mcp: pipx-venv symlinks (machine-specific absolute paths; install via pipx)
 bin/.local/bin/analytics-mcp
 bin/.local/bin/google-analytics-mcp
+# herdr-core: compiled binary, hc: symlink to it, idb: pipx-venv symlink (machine-specific)
+bin/.local/bin/herdr-core
+bin/.local/bin/hc
+bin/.local/bin/idb
 
 # Claude Code runtime task/transcript data (machine-generated)
 claude/dot-claude/tasks/
@@ -50,6 +54,9 @@ claude/dot-claude/tasks/
 
 # Claude Code skill auto-sync cache (mirrors plugin/marketplace skills locally, not authored here)
 claude/dot-claude/skills/synced/
+
+# Claude Code deleted-skill trash (can hold licensed skills that must not be published)
+claude/dot-claude/skills/.trash/
 
 # Python bytecode cache — any script run or imported in place leaves one
 __pycache__/
