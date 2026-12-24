@@ -43,5 +43,18 @@ jobs:
             PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
             zsh -l -i -c exit </dev/null
 
+      # compinit refuses to run without a terminal when it finds completion
+      # directories that are group- or world-writable, as some are on the runners.
+      - name: Fix insecure completion directories
+        run: |
+          env -i HOME="$HOME" USER="$(id -un)" TERM=xterm-256color \
+            PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
+            zsh -l -i -c 'autoload -Uz compaudit; compaudit' </dev/null 2>/dev/null \
+            | grep '^/' | tee /dev/stderr | xargs -r ls -ld || true
+          env -i HOME="$HOME" USER="$(id -un)" TERM=xterm-256color \
+            PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
+            zsh -l -i -c 'autoload -Uz compaudit; compaudit' </dev/null 2>/dev/null \
+            | grep '^/' | xargs -r sudo chmod g-w,o-w || true
+
       - name: make doctor
         run: make doctor

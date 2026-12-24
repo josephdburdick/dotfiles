@@ -11,7 +11,7 @@ failed=0
 
 # env -i so the check sees what a new terminal sees, not what the calling shell
 # already exported. A healthy start is silent, so any output counts as a failure.
-startup=$(env -i HOME="$HOME" USER="${USER:-$(id -un)}" TERM="${TERM:-xterm-256color}" \
+startup=$(env -i HOME="$HOME" USER="${USER:-$(id -un)}" TERM=xterm-256color \
 	PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
 	"$ZSH_BIN" -l -i -c exit 2>&1 </dev/null)
 
