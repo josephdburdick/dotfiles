@@ -207,15 +207,15 @@ fi
 typeset -f _alias_tips__preexec >/dev/null 2>&1 && unset -f _alias_tips__preexec
 typeset -f _alias_tips__precmd >/dev/null 2>&1 && unset -f _alias_tips__precmd
 
+# The following lines have been added by Docker Desktop to enable Docker CLI completions.
+fpath=(${HOME}/.docker/completions $fpath)
+# End of Docker CLI completions
+
 autoload -Uz compinit
 compinit
 
 # bun completions
 [ -s "${HOME}/.bun/_bun" ] && source "${HOME}/.bun/_bun"
-
-# The following lines have been added by Docker Desktop to enable Docker CLI completions.
-fpath=(${HOME}/.docker/completions $fpath)
-# End of Docker CLI completions
 
 # Added by Windsurf
 export PATH="${HOME}/.codeium/windsurf/bin:$PATH"
