@@ -68,7 +68,7 @@ Install `stow` and ideally `zsh`, `git-delta`, `neovim`, `fzf`, `ripgrep`, `fd`,
 7. Installs the tmux plugin manager when the `tmux` package is linked.
 8. Offers to make zsh the login shell (not on Omarchy).
 
-The first zsh start afterwards takes ~30 s while zinit installs plugins; after that it starts in about half a second.
+The first zsh start afterwards takes ~30 s while zinit installs plugins; after that it starts in a fraction of a second.
 
 ## Make commands
 
