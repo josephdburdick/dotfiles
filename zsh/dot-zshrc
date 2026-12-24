@@ -108,11 +108,11 @@ _zinit_bin zoxide ajeetdsouza/zoxide
 command -v zoxide >/dev/null 2>&1 && { eval "$(zoxide init --no-aliases zsh)"; alias z="__zoxide_z" }
 
 _zinit_bin fzf junegunn/fzf
-_zinit_bin rg BurntSushi/ripgrep pick'*/rg'
+_zinit_bin rg BurntSushi/ripgrep extract'!' pick'rg'
 _zinit_bin fd sharkdp/fd extract'!' pick'fd'
-_zinit_bin bat sharkdp/bat pick'*/bat'
+_zinit_bin bat sharkdp/bat extract'!' pick'bat'
 [[ -z $MANPAGER ]] && command -v bat >/dev/null 2>&1 && export MANPAGER="bat --plain"
-_zinit_bin delta dandavison/delta pick'*/delta'
+_zinit_bin delta dandavison/delta extract'!' pick'delta'
 _zinit_bin eza eza-community/eza
 command -v eza >/dev/null 2>&1 && alias l="eza -abghHlS --git --group-directories-first"
 _zinit_bin stylua JohnnyMorganz/StyLua
