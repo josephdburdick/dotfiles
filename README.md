@@ -78,6 +78,7 @@ The first zsh start afterwards takes ~30 s while zinit installs plugins; after t
 | `make install` | Re-link packages and reinstall Claude plugins |
 | `make update` | Pull the latest commits, then `install` |
 | `make purge` | Remove every link stow created |
+| `make doctor` | Check that zsh starts without printing errors and zinit has no broken completion links |
 | `make system` | Linux only: install `system/linux/` into `/etc` with sudo |
 
 ## Shell

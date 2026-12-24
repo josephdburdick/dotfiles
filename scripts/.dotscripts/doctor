@@ -1,0 +1,40 @@
+#!/bin/bash
+
+set -u
+
+ZSH_BIN=$(command -v zsh) || {
+	echo "~ zsh is not installed"
+	exit 1
+}
+
+failed=0
+
+# env -i so the check sees what a new terminal sees, not what the calling shell
+# already exported. A healthy start is silent, so any output counts as a failure.
+startup=$(env -i HOME="$HOME" USER="${USER:-$(id -un)}" TERM="${TERM:-xterm-256color}" \
+	PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
+	"$ZSH_BIN" -l -i -c exit 2>&1 </dev/null)
+
+if [ -n "$startup" ]; then
+	echo "~ zsh startup :: printed output"
+	echo "$startup" | sed 's/^/    /'
+	failed=1
+else
+	echo "~ zsh startup :: clean"
+fi
+
+# compinit only reports a dangling completion link when it rebuilds its cache,
+# so a clean start does not prove there are none.
+completions="${ZINIT_DIR:-$HOME/.local/share/zinit}/completions"
+broken=$(find "$completions" -type l ! -exec test -e {} \; -print 2>/dev/null)
+
+if [ -n "$broken" ]; then
+	echo "~ zinit completions :: broken links"
+	echo "$broken" | sed 's/^/    /'
+	echo "    Fix with: zinit creinstall <plugin>"
+	failed=1
+else
+	echo "~ zinit completions :: no broken links"
+fi
+
+exit $failed

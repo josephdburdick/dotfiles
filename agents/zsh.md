@@ -25,7 +25,8 @@ Zsh is managed with Zinit. Keep login shell fast and robust. Prefer guarded, laz
 
 ## Quick checks
 
-- Start a new shell; ensure no errors and prompt appears quickly.
+- `make doctor` passes: zsh starts without printing anything and zinit has no broken completion links.
+- Start a new shell; the prompt appears quickly.
 - `type <new-cmd>` resolves as expected.
 
 

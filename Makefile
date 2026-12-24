@@ -1,4 +1,4 @@
-.PHONY: setup install update purge system
+.PHONY: setup install update purge system doctor
 
 .DEFAULT_GOAL := setup
 
@@ -37,6 +37,11 @@ system:
 	@echo "~>> [[ System config (sudo) ]] <<~"
 	@echo
 	@bash -c $(DOT_SCRIPTS)/system
+
+doctor:
+	@echo "~>> [[ Doctor ]] <<~"
+	@echo
+	@bash -c $(DOT_SCRIPTS)/doctor
 
 purge: check_stow
 	@echo "~>> [[ Purging ]] <<~"
