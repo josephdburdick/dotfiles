@@ -13,7 +13,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-latest]
+        # Intel macOS: jobs for the arm64 pool (macos-latest) were canceled
+        # unassigned after 15 minutes in the queue on 2026-12-24.
+        os: [macos-26-intel, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
